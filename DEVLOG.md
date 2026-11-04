@@ -5,6 +5,18 @@
 
 ---
 
+## v1.10.2 — 2026-11-04：模擬器折疊時顯示折疊後高度
+
+**變更：**
+- `app/simulator/SimulatorClient.tsx`：`MACHINE_CONFIG` 新增 `foldedH`、`foldedDisplayW`、`foldedDisplayH`；形態選「折疊」時，規格欄改顯示折疊後高度（粗體）、展開外觀尺寸、每面顯示尺寸
+- `messages/zh-TW.json`、`messages/en.json`：新增 `spec_folded_height`、`spec_height_unchanged`、`spec_approx`、`spec_open_size`、`spec_face_size`
+- 數值：兩折機折疊後高約 1110 mm（Jeff 實機量測；規格推算為 1120 mm，以實測為準），每面 640 × 960 mm；三折機高度不變 2065.8 mm，每面 640 × 1920 mm
+
+**原因：**
+- Jeff 要求：對折時要讓客戶知道對折後的高度。原本折疊時規格欄仍顯示展開尺寸（2080 mm、顯示 640 × 1920），客戶會誤判
+
+---
+
 ## v1.10.1 — 2026-10-13：模擬器三折機恢復可選 3 台
 
 **變更：**

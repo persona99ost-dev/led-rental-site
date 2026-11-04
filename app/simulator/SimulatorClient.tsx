@@ -20,8 +20,10 @@ const Scene3D = dynamic(() => import("@/components/sim3d/Scene3D"), {
 const MACHINE_CONFIG = {
   // mmH = 顯示面板高度（用於 scaleRatio + 顯示尺寸）
   // physH / physD = 整機外觀尺寸（含底座，W×H×D）
-  single: { panelW: 160, panelH: 480, mmW: 664, displayMmW: 640, mmH: 1920, physH: 2080, physD: 440, pxW: 344, pxH: 1032, maxQty: 5, maxTotalQty: 6, maxPowerW: 600, labelKey: "single_name", demoVideo: "/videos/demo-robot.mp4" },
-  triple: { panelW: 320, panelH: 480, mmW: 1280, displayMmW: 1280, mmH: 1920, physH: 2065.8, physD: 488.8, pxW: 688, pxH: 1032, maxQty: 3, maxTotalQty: 3, maxPowerW: 1200, labelKey: "triple_name", demoVideo: "/videos/demo-triple-car.mp4" },
+  // foldedH = 折疊後總高；兩折：Jeff 實機量測約 1110（2026-11-04）；三折左右向後折，高度不變
+  // foldedDisplay = 折疊後每一面的顯示尺寸
+  single: { panelW: 160, panelH: 480, mmW: 664, displayMmW: 640, mmH: 1920, physH: 2080, physD: 440, foldedH: 1110, foldedApprox: true, foldedDisplayW: 640, foldedDisplayH: 960, pxW: 344, pxH: 1032, maxQty: 5, maxTotalQty: 6, maxPowerW: 600, labelKey: "single_name", demoVideo: "/videos/demo-robot.mp4" },
+  triple: { panelW: 320, panelH: 480, mmW: 1280, displayMmW: 1280, mmH: 1920, physH: 2065.8, physD: 488.8, foldedH: 2065.8, foldedApprox: false, foldedDisplayW: 640, foldedDisplayH: 1920, pxW: 688, pxH: 1032, maxQty: 3, maxTotalQty: 3, maxPowerW: 1200, labelKey: "triple_name", demoVideo: "/videos/demo-triple-car.mp4" },
 };
 
 type MachineType = keyof typeof MACHINE_CONFIG;
@@ -178,8 +180,18 @@ export default function SimulatorClient() {
           {/* 規格 */}
           <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500 space-y-1">
             <p className="font-semibold text-gray-700 mb-1">{tProduct(config.labelKey as "single_name" | "triple_name")}</p>
-            <p><span className="text-gray-400">{t("spec_physical_size")}　</span>{config.mmW * effectiveQty} × {config.physH} × {config.physD} mm</p>
-            <p><span className="text-gray-400">{t("spec_display_size")}　　　</span>{config.displayMmW * effectiveQty} × {config.mmH} mm</p>
+            {folded ? (
+              <>
+                <p className="text-gray-700"><span className="text-gray-400">{t("spec_folded_height")}　</span><span className="font-semibold">{config.foldedApprox && t("spec_approx")}{config.foldedH} mm</span>{config.foldedH === config.physH && `（${t("spec_height_unchanged")}）`}</p>
+                <p><span className="text-gray-400">{t("spec_open_size")}　</span>{config.mmW} × {config.physH} × {config.physD} mm</p>
+                <p><span className="text-gray-400">{t("spec_face_size")}　</span>{config.foldedDisplayW} × {config.foldedDisplayH} mm</p>
+              </>
+            ) : (
+              <>
+                <p><span className="text-gray-400">{t("spec_physical_size")}　</span>{config.mmW * effectiveQty} × {config.physH} × {config.physD} mm</p>
+                <p><span className="text-gray-400">{t("spec_display_size")}　　　</span>{config.displayMmW * effectiveQty} × {config.mmH} mm</p>
+              </>
+            )}
             {(() => {
               const totalPower = config.maxPowerW * effectiveQty;
               const overload = totalPower > 1500;
