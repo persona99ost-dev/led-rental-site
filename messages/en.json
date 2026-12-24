@@ -74,7 +74,7 @@
     "q3": "Can multiple units be placed side by side?",
     "a3": "Yes. 5 Single units side by side equals approximately 1720×1032px (close to 16:9 ratio), ideal for large display walls. For large quantities, we recommend booking early to ensure availability.",
     "q4": "Is there a limit on rental duration?",
-    "a4": "Standard rental is up to 4 days (excluding setup and teardown days). Long-term rentals over 4 days require a custom quote — please contact us directly.",
+    "a4": "Standard rental is up to 4 days (including the setup day, so events of up to 3 days). Long-term rentals over 4 days require a custom quote — please contact us directly.",
     "q5": "Is on-site setup assistance available? How is it priced?",
     "a5": "Setup assistance is available as an add-on: NT$3,000/person for half day, NT$4,500/person for full day. 1–5 units: 1 technician; 6–10 units: 2 technicians. Without assistance, basic operating instructions are provided.",
     "q6": "Is there an extra charge for late teardown?",
@@ -189,7 +189,7 @@
     "quote_setup_full": "Setup assistance, full day ({count} staff)",
     "quote_subtotal": "Subtotal",
     "quote_over_stock": "{stock} unit(s) available now — contact sales for the other {extra}",
-    "quote_note": "Includes events up to {days} days per unit. Night teardown, weekend and floor surcharges per the cost calculator; over {days} days please contact sales"
+    "quote_note": "Includes a rental period of up to {days} days per unit (setup day included). Night teardown, weekend and floor surcharges per the cost calculator; over {days} days please contact sales"
   },
   "calculator": {
     "title": "Price Calculator",
@@ -226,7 +226,7 @@
     "contact_for_quote": "Contact us for the latest quote",
     "back": "Back",
     "goto_booking": "Proceed to Booking",
-    "long_rental_warning": "Rentals over 4 days are priced per project",
+    "long_rental_warning": "Rentals over 4 days (setup day included) are priced per project",
     "long_rental_cta": "Contact Us via LINE",
     "floor_label": "Delivery Floor",
     "floor_suffix": "F",
@@ -306,7 +306,7 @@
     "summary_tax": "VAT (5%)",
     "summary_total": "Est. Total (incl. tax)",
     "summary_note": "* Estimated amount only. Final price confirmed in agreement.",
-    "summary_quote_required": "Over 4 days — project-based pricing applies. We'll contact you after submission.",
+    "summary_quote_required": "Over 4 days (setup day included) — project-based pricing applies. We'll contact you after submission.",
     "delivery_address_label": "Delivery Address (Event Venue)",
     "delivery_address_hint": "Enter the delivery location so we can determine if remote-area surcharges apply",
     "floor_policy_title": "Floor Surcharge Policy",

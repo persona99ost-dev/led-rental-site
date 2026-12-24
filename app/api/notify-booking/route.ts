@@ -118,7 +118,7 @@ export async function POST(req: Request) {
 
       ${needsQuote ? `
       <div style="margin-top:20px;padding:16px;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:4px">
-        <p style="margin:0;font-weight:600;color:#92400e">展期超過 5 天，費用依專案報價</p>
+        <p style="margin:0;font-weight:600;color:#92400e">租期超過 ${RATES.maxDays} 天（含進場日），費用依專案報價</p>
         <p style="margin:8px 0 0;font-size:13px;color:#78350f">我們將另行與您聯繫確認費用及付款方式。</p>
       </div>
       ` : `
