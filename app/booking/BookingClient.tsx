@@ -18,6 +18,11 @@ function addDays(date: Date, n: number): Date {
   return d;
 }
 
+// 用當地日期組字串。不可用 toISOString()：台灣半夜 12 點換成 UTC 會變成前一天
+function toDateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function BookingClient() {
   const t = useTranslations("booking");
 
@@ -73,13 +78,13 @@ export default function BookingClient() {
     setForm(f => ({ ...f, product_type: type, quantity: qty, setup_option: setup }));
   }, []);
 
-  // Auto-populate rental dates when event dates change
+  // 活動前一天進場（佈展，計費）；活動最後一天當天撤場，不多算一天
   useEffect(() => {
     if (eventStart) setStartDate(addDays(eventStart, -1));
   }, [eventStart]);
 
   useEffect(() => {
-    if (eventEnd) setEndDate(addDays(eventEnd, 1));
+    if (eventEnd) setEndDate(eventEnd);
   }, [eventEnd]);
 
   useEffect(() => {
@@ -121,8 +126,8 @@ export default function BookingClient() {
       setAvailabilityMsg(t("availability_max", { max: maxUnits }));
       return;
     }
-    const startStr = start.toISOString().split("T")[0];
-    const endStr = end.toISOString().split("T")[0];
+    const startStr = toDateStr(start);
+    const endStr = toDateStr(end);
     // 已訂台數由伺服器算好再給，前台不直接讀預約資料表（裡面有客戶個資）
     const query = new URLSearchParams({ start: startStr, end: endStr, product_type: productType });
     const availability: { booked: number; earliest_end: string | null } | null = await fetch(`/api/availability?${query}`)
@@ -187,10 +192,10 @@ export default function BookingClient() {
       id_number: form.id_number,
       product_type: form.product_type,
       quantity: form.quantity,
-      event_start_date: eventStart ? eventStart.toISOString().split("T")[0] : null,
-      event_end_date: eventEnd ? eventEnd.toISOString().split("T")[0] : null,
-      start_date: startDate.toISOString().split("T")[0],
-      end_date: endDate.toISOString().split("T")[0],
+      event_start_date: eventStart ? toDateStr(eventStart) : null,
+      event_end_date: eventEnd ? toDateStr(eventEnd) : null,
+      start_date: toDateStr(startDate),
+      end_date: toDateStr(endDate),
       setup_option: form.setup_option,
       teardown_time: form.teardown_time,
       invoice_type: form.invoice_type,

@@ -275,7 +275,7 @@
     "event_end": "Event End",
     "event_start_placeholder": "Select event start date",
     "event_end_placeholder": "Select event end date",
-    "rental_date_hint": "Setup date = delivery day (day before event); Teardown = pickup day (day after event). Adjust manually if your event allows same-day delivery and add a note.",
+    "rental_date_hint": "Setup date = delivery day (day before event); Teardown = pickup day (last day of event). Adjust manually if your event allows same-day delivery and add a note.",
     "rental_date_note": "⚡ For same-day delivery or pickup, please note your event time in the remarks and we'll confirm.",
     "teardown_label": "Estimated Teardown Time",
     "teardown_hint": "Teardown after 17:00 incurs a night service fee (NT$2,000 / unit, excl. tax)",
