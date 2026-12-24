@@ -1,0 +1,61 @@
+-- LED 租賃網站：鎖住客戶預約資料（2026-12-24）
+-- 用途：預約資料有姓名、電話、身分證字號。執行後只有後台名單上的信箱能看、改、刪；客戶仍可送出預約。
+-- 順序：先更新網站（v1.11.0），再到 Supabase「Persona Led-rental」的 SQL Editor 執行這一份。可重複執行。
+
+begin;
+
+-- 後台名單。要跟網站的 lib/admin-auth.ts 一致，換人時兩邊都要改。
+create or replace function public.is_led_rental_admin()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(lower(auth.jwt() ->> 'email') in (
+    'persona99.ost@gmail.com',
+    'jeff@persona.com.tw'
+  ), false)
+$$;
+
+alter table public.bookings  enable row level security;
+alter table public.inventory enable row level security;
+
+-- 清掉這兩張表現有的全部規則（線上的規則名稱可能跟文件不同）
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+    where schemaname = 'public' and tablename in ('bookings', 'inventory')
+  loop
+    execute format('drop policy %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+
+-- 預約：任何人可以新增，但只能是「待確認」
+create policy "bookings_public_insert" on public.bookings
+  for insert to anon, authenticated
+  with check (status = 'pending');
+
+-- 預約：只有後台名單能看、改、刪
+create policy "bookings_admin_select" on public.bookings
+  for select to authenticated using (public.is_led_rental_admin());
+create policy "bookings_admin_update" on public.bookings
+  for update to authenticated
+  using (public.is_led_rental_admin()) with check (public.is_led_rental_admin());
+create policy "bookings_admin_delete" on public.bookings
+  for delete to authenticated using (public.is_led_rental_admin());
+
+-- 未登入者只留新增。庫存只由網站伺服器讀寫，不需要規則。
+revoke select, update, delete, truncate on public.bookings from anon;
+grant insert on public.bookings to anon;
+revoke all on public.inventory from anon, authenticated;
+
+commit;
+
+-- 執行結果：列出每張表有沒有上鎖。「已上鎖」是 false 的，請截圖回報。
+select c.relname as "資料表", c.relrowsecurity as "已上鎖",
+       (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname) as "規則數"
+from pg_class c
+where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+order by 2, 1;

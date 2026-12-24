@@ -123,23 +123,17 @@ export default function BookingClient() {
     }
     const startStr = start.toISOString().split("T")[0];
     const endStr = end.toISOString().split("T")[0];
-    const { data } = await supabase
-      .from("bookings")
-      .select("quantity, end_date")
-      .eq("status", "confirmed")
-      .eq("product_type", productType)
-      .lte("start_date", endStr)
-      .gte("end_date", startStr);
+    // 已訂台數由伺服器算好再給，前台不直接讀預約資料表（裡面有客戶個資）
+    const query = new URLSearchParams({ start: startStr, end: endStr, product_type: productType });
+    const availability: { booked: number; earliest_end: string | null } | null = await fetch(`/api/availability?${query}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
 
-    const bookedQty = (data ?? []).reduce((sum: number, b: { quantity: number }) => sum + b.quantity, 0);
-    const remaining = maxUnits - bookedQty;
-    if (remaining >= qty) {
+    const remaining = maxUnits - (availability?.booked ?? 0);
+    if (remaining >= qty || !availability?.earliest_end) {
       setAvailabilityMsg(null);
     } else {
-      const earliestFree = (data ?? [])
-        .map((b: { end_date: string }) => new Date(b.end_date))
-        .sort((a: Date, b: Date) => a.getTime() - b.getTime())[0];
-      const freeDate = new Date(earliestFree);
+      const freeDate = new Date(availability.earliest_end);
       freeDate.setDate(freeDate.getDate() + BUFFER_DAYS + 1);
       const freeDateStr = `${freeDate.getFullYear()}/${String(freeDate.getMonth()+1).padStart(2,"0")}/${String(freeDate.getDate()).padStart(2,"0")}`;
       setAvailabilityMsg(

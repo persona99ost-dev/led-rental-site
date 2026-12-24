@@ -146,21 +146,8 @@ CREATE TABLE bookings (
 -- RLS 策略
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 
--- 公開讀取已預訂日期（前台日曆用）
-CREATE POLICY "public_read_dates" ON bookings
-  FOR SELECT
-  USING (true);
-
--- 只有 authenticated 用戶可以 insert（前台用 service role key 繞過）
--- 注意：前台表單用 supabase anon key，需要開放 INSERT
-CREATE POLICY "public_insert" ON bookings
-  FOR INSERT
-  WITH CHECK (true);
-
--- 只有 authenticated 管理員可以 UPDATE/DELETE
-CREATE POLICY "admin_all" ON bookings
-  FOR ALL
-  USING (auth.role() = 'authenticated');
+-- 規則見 supabase-migration-bookings-lock.sql：任何人可新增，只有後台名單能讀、改、刪。
+-- 前台查檔期走 /api/availability，不直接讀這張表。
 ```
 
 ---

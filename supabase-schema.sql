@@ -36,24 +36,9 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 
--- 公開讀取（前台取得已預訂日期，用於 disable 日曆）
-CREATE POLICY "public_read_bookings"
-  ON bookings FOR SELECT
-  USING (true);
-
--- 公開新增（前台預約表單送出）
-CREATE POLICY "public_insert_bookings"
-  ON bookings FOR INSERT
-  WITH CHECK (true);
-
--- 只有 authenticated 用戶可以 UPDATE / DELETE（後台管理員）
-CREATE POLICY "admin_update_bookings"
-  ON bookings FOR UPDATE
-  USING (auth.role() = 'authenticated');
-
-CREATE POLICY "admin_delete_bookings"
-  ON bookings FOR DELETE
-  USING (auth.role() = 'authenticated');
+-- 權限規則在 supabase-migration-bookings-lock.sql，建表後要接著執行那一份。
+-- 不可對 bookings 開公開讀取：裡面有客戶姓名、電話、身分證字號。
+-- 前台查檔期走 /api/availability。
 
 -- ============================================================
 -- 索引（加速日期查詢）

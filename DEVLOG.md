@@ -5,6 +5,21 @@
 
 ---
 
+## v1.11.0 — 2026-12-24：客戶預約資料不再公開讀取
+
+**變更：**
+- 新增 `app/api/availability/route.ts`：前台查檔期專用，只回傳已訂台數和最早歸還日
+- `app/booking/BookingClient.tsx`：查檔期改走上面那支，不再直接讀 `bookings`；畫面和提示文字不變
+- 新增 `supabase-migration-bookings-lock.sql`：`bookings` 任何人可新增（限待確認），只有後台名單能讀、改、刪；`inventory` 只由伺服器讀寫
+- `supabase-schema.sql`、`spec.md`：拿掉「公開讀取」的舊規則
+- `lib/admin-auth.ts`：註明資料庫有同一份名單，要一起改
+
+**原因：**
+- 原本的規則讓任何人不用登入就能讀到客戶姓名、電話、身分證字號；專案又開放自行註冊，註冊後可改可刪預約
+- 順序：先更新網站，再執行 SQL。反過來的話，前台查不到已訂的檔期
+
+---
+
 ## v1.10.3 — 2026-12-24：後台可登入名單改用公司 Gmail
 
 **變更：**
