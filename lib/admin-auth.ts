@@ -3,7 +3,7 @@
 // 所以不能只靠「有沒有登入」判斷，要明確比對 email。
 export const ADMIN_ALLOWED_EMAILS = [
   "jeff@persona.com.tw",
-  "jeffyuan0420@gmail.com",
+  "persona99.ost@gmail.com",
 ];
 
 export function isAllowedAdminEmail(email: string | null | undefined): boolean {

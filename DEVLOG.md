@@ -5,6 +5,16 @@
 
 ---
 
+## v1.10.3 — 2026-12-24：後台可登入名單改用公司 Gmail
+
+**變更：**
+- `lib/admin-auth.ts`：`ADMIN_ALLOWED_EMAILS` 加入公司 Gmail，移除 Jeff 個人 Gmail；`jeff@persona.com.tw` 先保留
+
+**原因：**
+- 準備交接，後台不能只有 Jeff 個人的帳號進得去。新帳號要先在 Supabase（Persona Led-rental）建立才能登入；確認能登入後再移除 `jeff@persona.com.tw`
+
+---
+
 ## v1.10.2 — 2026-11-04：模擬器折疊時顯示折疊後高度
 
 **變更：**
