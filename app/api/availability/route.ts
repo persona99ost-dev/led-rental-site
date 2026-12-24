@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerSupabase } from "@/lib/supabase-server";
+import { supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -19,22 +19,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 
-  const { data, error } = await createServerSupabase()
-    .from("bookings")
-    .select("quantity, end_date")
-    .eq("status", "confirmed")
-    .eq("product_type", productType)
-    .lte("start_date", end)
-    .gte("end_date", start)
-    .order("end_date", { ascending: true });
+  const { data, error } = await supabase
+    .rpc("led_rental_availability", { p_start: start, p_end: end, p_product: productType })
+    .single<{ booked: number; earliest_end: string | null }>();
 
   if (error) {
     console.error("[availability]", error.message);
     return NextResponse.json({ error: "Unavailable" }, { status: 500 });
   }
 
-  return NextResponse.json({
-    booked: data.reduce((sum, b) => sum + b.quantity, 0),
-    earliest_end: data[0]?.end_date ?? null,
-  });
+  return NextResponse.json({ booked: data.booked, earliest_end: data.earliest_end });
 }
