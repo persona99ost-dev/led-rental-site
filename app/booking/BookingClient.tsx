@@ -114,6 +114,11 @@ export default function BookingClient() {
   })();
   const showPaymentDeadline = isTomorrow && new Date().getHours() < 12;
 
+  // 租期天數：進場日與撤場日都算
+  const rentalDays = startDate && endDate && endDate >= startDate
+    ? Math.round((endDate.getTime() - startDate.getTime()) / 86400000) + 1
+    : null;
+
   async function checkAvailability(
     start: Date | null,
     end: Date | null,
@@ -169,7 +174,9 @@ export default function BookingClient() {
       setError(t("contract_agree_required"));
       return;
     }
-    if (startDate && endDate && !agreedToPrice) {
+    // 超過固定租金天數時畫面只顯示「專案報價」、沒有費用可勾選，不能要求勾選
+    const needsQuote = rentalDays !== null && rentalDays > RATES.maxDays;
+    if (!needsQuote && !agreedToPrice) {
       setError(t("price_agree_required"));
       return;
     }
@@ -314,6 +321,14 @@ export default function BookingClient() {
             />
           </div>
         </div>
+        <p className="text-xs text-gray-600 mt-3">
+          {t("rental_days_rule", { days: RATES.maxDays, eventDays: RATES.maxDays - 1 })}
+        </p>
+        {rentalDays !== null && (
+          <p className={`text-sm font-semibold mt-1 ${rentalDays > RATES.maxDays ? "text-amber-700" : "text-gray-900"}`}>
+            {t(rentalDays > RATES.maxDays ? "rental_days_over" : "rental_days_count", { days: rentalDays })}
+          </p>
+        )}
         <p className="text-xs text-yellow-600 mt-2">{t("rental_date_note")}</p>
         {showPaymentDeadline && (
           <div className="mt-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs text-amber-700">
