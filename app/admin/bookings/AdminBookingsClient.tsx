@@ -25,7 +25,7 @@ function calcDays(start: string, end: string): number {
 
 function calcFee(b: Booking): string {
   const days = calcDays(b.start_date, b.end_date);
-  if (days > 5) return "專案報價";
+  if (days > RATES.maxDays) return "專案報價";
   const { total } = calculateTotal({
     productType: b.product_type,
     quantity: b.quantity,

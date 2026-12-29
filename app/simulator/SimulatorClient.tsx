@@ -87,7 +87,7 @@ export default function SimulatorClient() {
     a.click();
   };
 
-  // 報價：基本方案每台含 4 天內活動（未稅）
+  // 報價：基本方案每台含 5 天租期、含進場日（未稅）
   const rentalFee = RATES.perUnit[machineType] * effectiveQty;
   const setupFee = getSetupFee(setupOption, effectiveQty);
 

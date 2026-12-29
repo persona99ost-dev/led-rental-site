@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   const { rentalFee, setupFee, needsQuote } = calculateTotal({ productType: product_type, quantity, days, setupOption: setup_option, includeShipping: false });
 
   if (needsQuote) {
-    return NextResponse.json({ error: "Quote required for rentals over 5 days" }, { status: 400 });
+    return NextResponse.json({ error: `Quote required for rentals over ${RATES.maxDays} days` }, { status: 400 });
   }
 
   const nightFee = teardown_time === "night" ? RATES.nightSurcharge * quantity : 0;
