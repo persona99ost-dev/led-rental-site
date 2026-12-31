@@ -100,7 +100,9 @@ export async function POST(req: Request) {
     <div style="font-family:sans-serif;max-width:580px;color:#111">
       <h2 style="color:#111">租賃預約確認通知</h2>
       <p>親愛的 ${name} 您好，</p>
-      <p>感謝您預約 Persona 盛源 LED廣告機租賃服務，您的預約已成功建立。請於 <strong>租賃日前 ${PAYMENT.paymentDeadlineDays} 個工作天（${deadlineStr}）前</strong>完成訂金匯款，以正式保留機台時段。</p>
+      <p>感謝您預約 Persona 盛源 LED廣告機租賃服務，您的預約已成功建立。${needsQuote
+        ? `由於租期超過 ${RATES.maxDays} 天，費用需由業務另外報價，<strong>報價確認前請先不要匯款</strong>。`
+        : `請於 <strong>租賃日前 ${PAYMENT.paymentDeadlineDays} 個工作天（${deadlineStr}）前</strong>完成訂金匯款，以正式保留機台時段。`}</p>
 
       <h3 style="margin-top:24px;margin-bottom:8px;color:#374151">■ 預約資訊</h3>
       <table style="border-collapse:collapse;width:100%;font-size:14px">
@@ -119,7 +121,10 @@ export async function POST(req: Request) {
       ${needsQuote ? `
       <div style="margin-top:20px;padding:16px;background:#fef3c7;border-left:4px solid #f59e0b;border-radius:4px">
         <p style="margin:0;font-weight:600;color:#92400e">租期超過 ${RATES.maxDays} 天（含進場日），費用依專案報價</p>
-        <p style="margin:8px 0 0;font-size:13px;color:#78350f">我們將另行與您聯繫確認費用及付款方式。</p>
+        <p style="margin:8px 0 0;font-size:13px;color:#78350f">請點下方按鈕，透過 LINE 聯繫業務，確認費用及付款方式。</p>
+      </div>
+      <div style="margin-top:14px;text-align:center">
+        <a href="${lineUrl}" style="display:inline-block;background:#06c755;color:#fff;font-weight:700;text-decoration:none;padding:11px 24px;border-radius:8px;font-size:14px">📱 LINE 聯繫業務</a>
       </div>
       ` : `
       <h3 style="margin-top:24px;margin-bottom:8px;color:#374151">■ 付款金額</h3>
@@ -159,7 +164,7 @@ export async function POST(req: Request) {
       <p style="font-size:12px;color:#9ca3af;text-align:center;margin-top:8px">（手機用戶點 LINE，桌機用戶可直接回覆此信）</p>
       `}
 
-      <p style="margin-top:24px;font-size:13px;color:#6b7280">如對匯款資訊有任何疑問，請先透過 LINE 或 Email 與我們確認後再轉帳。</p>
+      <p style="margin-top:24px;font-size:13px;color:#6b7280">${needsQuote ? "如有任何問題，歡迎透過 LINE 或回覆此信與我們聯繫。" : "如對匯款資訊有任何疑問，請先透過 LINE 或 Email 與我們確認後再轉帳。"}</p>
       <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0"/>
       <p style="color:#6b7280;font-size:12px">Persona Taiwan｜help@csknight.com｜此信由系統自動發送</p>
     </div>
@@ -219,6 +224,7 @@ export async function POST(req: Request) {
       from: `"Persona Taiwan" <${smtpUser}>`,
       to: email,
       cc: NOTIFY_EMAIL,
+      replyTo: NOTIFY_EMAIL,
       subject: customerSubject,
       html: customerHtml,
       attachments: contractAttachment,

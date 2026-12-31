@@ -5,6 +5,24 @@
 
 ---
 
+## v1.12.2 — 2026-12-31：修正契約勾選框、6 天以上通知信、客戶回信地址
+
+**變更：**
+- `public/fonts/NotoSansTC-Regular.woff`：換成完整的 Noto Sans TC（6,607 字 → 20,745 字，1.4MB → 4.2MB），契約 PDF 的 ■、□ 和全形標點都印得出來
+- `app/api/notify-booking/route.ts`：租期超過 `RATES.maxDays` 時，不再請客戶在期限前匯款，改為請客戶等報價確認，並附上 LINE 按鈕聯繫業務
+- `app/api/notify-booking/route.ts`、`app/api/confirm-booking/route.ts`：寄給客戶的信加上 `replyTo: help@csknight.com`
+
+**原因：**
+- 原字型缺 ■、□、，、（）、：、；，契約看不出勾選了哪一項
+- 6 天以上的信先請客戶匯訂金，後面又說費用另外報價，前後矛盾
+- 客戶直接回信會寄到寄件用的 Gmail，不會到 help@csknight.com
+
+**驗證：**
+- 本機用寄信程式產生 3 種樣張（6 天個人、5 天個人、3 天公司），契約勾選與標點正確；沒有實際寄信
+- `npm run build` 通過
+
+---
+
 ## v1.12.1 — 2026-12-29：預約頁寫明固定租金含 5 天，並顯示租期天數
 
 **變更：**

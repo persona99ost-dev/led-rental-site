@@ -118,6 +118,7 @@ export async function POST(req: Request) {
       from: `"Persona Taiwan" <${smtpUser}>`,
       to: email,
       cc: NOTIFY_EMAIL,
+      replyTo: NOTIFY_EMAIL,
       subject,
       html,
     });
