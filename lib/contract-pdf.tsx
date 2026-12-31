@@ -4,8 +4,16 @@ import path from "path";
 
 Font.register({
   family: "NotoSansTC",
-  src: path.join(process.cwd(), "public", "fonts", "NotoSansTC-Regular.woff"),
+  src: path.join(process.cwd(), "public", "fonts", "NotoSansTC-Regular.ttf"),
 });
+
+// 中文沒有空格，套件預設不會在字與字之間換行，長句會超出頁面被切掉。
+// 逐字拆開讓它換行：數字和英文不拆；標點不放行首，開括號不放行尾。
+// 每段後面補空字串，換行處才不會多出連字號「-」。
+const BREAK_UNIT = /[（「『【(]*(?:[A-Za-z0-9,.\-\/@_]+|[^（「『【(])[，。、；：！？）」』】)]*|[（「『【(]+/gu;
+Font.registerHyphenationCallback((word) =>
+  (word.match(BREAK_UNIT) ?? [word]).flatMap((unit) => [unit, ""])
+);
 
 export interface ContractData {
   name: string;
