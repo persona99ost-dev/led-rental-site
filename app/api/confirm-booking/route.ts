@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { PAYMENT, subtractWorkingDays } from "@/lib/payment";
-import { calculateTotal, RATES } from "@/lib/pricing";
+import { calculateTotal, RATES, getWeekendSurcharge } from "@/lib/pricing";
 
 const NOTIFY_EMAIL = "help@csknight.com";
 
@@ -52,7 +52,8 @@ export async function POST(req: Request) {
   }
 
   const nightFee = teardown_time === "night" ? RATES.nightSurcharge * quantity : 0;
-  const subtotal = rentalFee + setupFee + nightFee;
+  const weekendFee = getWeekendSurcharge(new Date(start_date), new Date(end_date), quantity);
+  const subtotal = rentalFee + setupFee + nightFee + weekendFee;
   const tax = Math.round(subtotal * 0.05);
   const total = subtotal + tax;
   const setupLabel = setup_option === "none" ? "不需要" : setup_option === "half" ? "半天" : "整天";
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
         <tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600;width:130px">租賃費用</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${rentalFee.toLocaleString()}</td></tr>
         ${setupFee > 0 ? `<tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600">設定協助費</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${setupFee.toLocaleString()}</td></tr>` : ""}
         ${nightFee > 0 ? `<tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600">夜間撤場費</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${nightFee.toLocaleString()}</td></tr>` : ""}
+        ${weekendFee > 0 ? `<tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600">假日加成</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${weekendFee.toLocaleString()}（進/撤場日為例假日）</td></tr>` : ""}
         <tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600">小計（未稅）</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${subtotal.toLocaleString()}</td></tr>
         <tr><td style="padding:6px 12px;background:#f3f4f6;font-weight:600">營業稅（5%）</td><td style="padding:6px 12px;border-bottom:1px solid #e5e7eb">NT$ ${tax.toLocaleString()}</td></tr>
         <tr><td style="padding:6px 12px;background:#e5e7eb;font-weight:700">合計（含稅）</td><td style="padding:6px 12px;font-weight:700;border-bottom:1px solid #e5e7eb">NT$ ${total.toLocaleString()}</td></tr>

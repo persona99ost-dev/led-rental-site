@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, type Booking } from "@/lib/supabase";
 import { isAllowedAdminEmail } from "@/lib/admin-auth";
-import { calculateTotal, RATES } from "@/lib/pricing";
+import { calculateTotal, RATES, getWeekendSurcharge } from "@/lib/pricing";
 import { PAYMENT, subtractWorkingDays } from "@/lib/payment";
 
 const PRODUCT_LABELS = {
@@ -148,8 +148,8 @@ export default function AdminBookingsClient() {
         }),
       });
       if (res.ok) {
+        // 只寄信，不改付款狀態；收到款項後由人員按「確認已收款」
         setConfirmResult("sent");
-        await updateStatus(selected.id, "confirmed");
       } else {
         setConfirmResult("error");
       }
@@ -277,13 +277,14 @@ export default function AdminBookingsClient() {
         const days = calcDays(selected.start_date, selected.end_date);
         const { rentalFee, setupFee } = calculateTotal({ productType: selected.product_type, quantity: selected.quantity, days, setupOption: selected.setup_option, includeShipping: false });
         const nightFee = selected.teardown_time === "night" ? RATES.nightSurcharge * selected.quantity : 0;
-        const subtotal = rentalFee + setupFee + nightFee;
+        const weekendFee = getWeekendSurcharge(new Date(selected.start_date), new Date(selected.end_date), selected.quantity);
+        const subtotal = rentalFee + setupFee + nightFee + weekendFee;
         const tax = Math.round(subtotal * 0.05);
         const total = subtotal + tax;
         const deadline = subtractWorkingDays(new Date(selected.start_date), PAYMENT.paymentDeadlineDays);
         const deadlineStr = formatDeadline(deadline);
         return (
-          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={() => setShowConfirmPreview(false)}>
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4" onClick={() => setShowConfirmPreview(false)}>
             <div className="bg-white rounded-2xl p-8 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-start mb-5">
                 <h2 className="text-lg font-bold text-gray-900">補寄確認信預覽</h2>
@@ -304,6 +305,7 @@ export default function AdminBookingsClient() {
                   <p>租賃費用：NT$ {rentalFee.toLocaleString()}</p>
                   {setupFee > 0 && <p>設定協助費：NT$ {setupFee.toLocaleString()}</p>}
                   {nightFee > 0 && <p>夜間撤場費：NT$ {nightFee.toLocaleString()}</p>}
+                  {weekendFee > 0 && <p>假日加成：NT$ {weekendFee.toLocaleString()}（進/撤場日為例假日）</p>}
                   <p>小計（未稅）：NT$ {subtotal.toLocaleString()}</p>
                   <p>營業稅（5%）：NT$ {tax.toLocaleString()}</p>
                   <p className="font-bold text-gray-900">合計（含稅）：NT$ {total.toLocaleString()}</p>
@@ -320,7 +322,7 @@ export default function AdminBookingsClient() {
               </div>
 
               {confirmResult === "sent" && (
-                <p className="mt-4 text-green-600 font-semibold text-sm text-center">✅ 確認信已寄出，狀態已更新為「已確認」</p>
+                <p className="mt-4 text-green-600 font-semibold text-sm text-center">✅ 確認信已寄出，付款狀態沒有變更<br />收到款項後，請再按「確認已收款」</p>
               )}
               {confirmResult === "error" && (
                 <p className="mt-4 text-red-600 font-semibold text-sm text-center">❌ 寄送失敗，請稍後再試</p>
